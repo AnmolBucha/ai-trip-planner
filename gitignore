@@ -1,0 +1,150 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+
+# nyc test coverage
+.nyc_output
+
+# Dependency directories
+jspm_packages/
+
+# Optional npm cache directory
+.npm
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Temporary folders
+tmp/
+temp/
+.tmp/
+
+# Build outputs
+dist/
+build/
+.cache/
+.parcel-cache/
+
+# Test outputs
+test-results/
+coverage/
+
+# ML Model artifacts (if generated locally)
+*.model
+*.weights
+models/local/
+training-data/
+*.h5
+*.pb
+
+# User data (privacy protection)
+user-profiles/
+analytics-data/
+feedback-data/
+
+# Deployment files
+.vercel
+.netlify
+.firebase/
+
+# Local development
+.env.local
+config.local.js
+secrets.json
+
+# Browser testing
+selenium-debug.log
+chromedriver.log
+geckodriver.log
+
+# Performance monitoring
+lighthouse-report.html
+bundle-analyzer-report.html
+
+# Documentation build
+docs/_build/
+site/
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Generated files
+*.generated.js
+*.generated.css
+
+# Lock files for specific package managers
+pnpm-lock.yaml
+.pnpm-debug.log
+
+# Local development overrides
+local-config.js
+dev-config.js
+
+# Analytics and tracking files
+analytics/
+tracking/
+metrics/

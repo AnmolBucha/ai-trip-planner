@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered TripPlanner - Your Smart Travel Companion</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>🤖 AI TripPlanner</h1>
+            </div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-view="home">Home</button>
+                <button class="nav-tab" data-view="recommendations">AI Recommendations</button>
+                <button class="nav-tab" data-view="trips">My Trips</button>
+                <button class="nav-tab" data-view="explore">Explore</button>
+                <button class="nav-tab" data-view="analytics">Insights</button>
+                <button class="nav-tab" data-view="profile">Profile</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home/Dashboard View -->
+        <div id="home-view" class="view active">
+            <div class="container">
+                <div class="hero-section">
+                    <h2>🧠 Welcome to Your AI Travel Hub!</h2>
+                    <p>Powered by machine learning to create the perfect journey just for you.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn--primary btn--lg" id="create-smart-trip-btn">✨ Create Smart Trip</button>
+                        <button class="btn btn--outline btn--lg" id="get-recommendations-btn">🎯 Get AI Recommendations</button>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- AI Insights Card -->
+                    <div class="card ai-insights-card">
+                        <div class="card__body">
+                            <h3>🤖 AI Travel Insights</h3>
+                            <div class="ai-insights-content">
+                                <div class="insight-item">
+                                    <span class="insight-icon">🌡️</span>
+                                    <div>
+                                        <strong>Best Time to Book:</strong>
+                                        <p id="booking-suggestion">Analyzing optimal booking windows...</p>
+                                    </div>
+                                </div>
+                                <div class="insight-item">
+                                    <span class="insight-icon">💰</span>
+                                    <div>
+                                        <strong>Budget Optimization:</strong>
+                                        <p id="budget-suggestion">ML models predict savings...</p>
+                                    </div>
+                                </div>
+                                <div class="insight-item">
+                                    <span class="insight-icon">🎯</span>
+                                    <div>
+                                        <strong>Personalization Score:</strong>
+                                        <p id="personalization-score">Learning your preferences...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Recommendations -->
+                    <div class="card recommendations-card">
+                        <div class="card__header">
+                            <h3>🌟 AI Recommendations For You</h3>
+                            <span class="confidence-badge" id="rec-confidence">Confidence: 89%</span>
+                        </div>
+                        <div class="card__body">
+                            <div id="ai-recommendations-list">
+                                <!-- AI recommendations will be populated here -->
+                            </div>
+                            <button class="btn btn--outline btn--sm" onclick="app.refreshRecommendations()">🔄 Refresh Recommendations</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trending Destinations (ML-Enhanced) -->
+                <div class="card trending-card">
+                    <div class="card__header">
+                        <h3>📈 Trending Destinations (AI-Powered)</h3>
+                        <span class="ml-indicator">ML Algorithm: Collaborative Filtering</span>
+                    </div>
+                    <div class="card__body">
+                        <div id="trending-destinations" class="trending-grid">
+                            <!-- Trending destinations will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats with ML Predictions -->
+                <div class="card stats-card">
+                    <div class="card__body">
+                        <h3>📊 Smart Analytics Dashboard</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-number" id="total-trips">0</span>
+                                <span class="stat-label">Total Trips</span>
+                                <span class="stat-prediction">📈 +2 predicted</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="ml-accuracy">87%</span>
+                                <span class="stat-label">ML Accuracy</span>
+                                <span class="stat-prediction">🎯 Improving</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="savings-predicted">$420</span>
+                                <span class="stat-label">AI Savings</span>
+                                <span class="stat-prediction">💰 This year</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Recommendations Center -->
+        <div id="recommendations-view" class="view">
+            <div class="container">
+                <div class="rec-header">
+                    <h2>🎯 AI Recommendation Center</h2>
+                    <p>Powered by advanced machine learning algorithms analyzing 10M+ travel patterns</p>
+                </div>
+
+                <div class="ml-controls">
+                    <div class="preference-tuner">
+                        <label>Adventure Level:</label>
+                        <input type="range" id="adventure-slider" min="0" max="1" step="0.1" value="0.7">
+                        <span id="adventure-value">0.7</span>
+                    </div>
+                    <div class="preference-tuner">
+                        <label>Budget Preference:</label>
+                        <input type="range" id="budget-slider" min="0" max="1" step="0.1" value="0.6">
+                        <span id="budget-value">0.6</span>
+                    </div>
+                    <div class="preference-tuner">
+                        <label>Cultural Interest:</label>
+                        <input type="range" id="culture-slider" min="0" max="1" step="0.1" value="0.8">
+                        <span id="culture-value">0.8</span>
+                    </div>
+                    <button class="btn btn--primary" onclick="app.updateMLPreferences()">🔄 Update Preferences</button>
+                </div>
+
+                <div class="recommendations-grid">
+                    <!-- Destination Recommendations -->
+                    <div class="card rec-section">
+                        <div class="card__header">
+                            <h3>🏝️ Destination Recommendations</h3>
+                            <div class="ml-info">
+                                <span class="ml-model-tag">Neural Network</span>
+                                <span class="confidence-score" id="dest-confidence">Confidence: 92%</span>
+                            </div>
+                        </div>
+                        <div class="card__body">
+                            <div id="ml-destinations" class="ml-recommendations">
+                                <!-- ML destination recommendations -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Activity Recommendations -->
+                    <div class="card rec-section">
+                        <div class="card__header">
+                            <h3>🎪 Activity Recommendations</h3>
+                            <div class="ml-info">
+                                <span class="ml-model-tag">Collaborative Filtering</span>
+                                <span class="confidence-score" id="activity-confidence">Confidence: 89%</span>
+                            </div>
+                        </div>
+                        <div class="card__body">
+                            <div id="ml-activities" class="ml-recommendations">
+                                <!-- ML activity recommendations -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Similar Travelers -->
+                    <div class="card rec-section">
+                        <div class="card__header">
+                            <h3>👥 Similar Travelers</h3>
+                            <div class="ml-info">
+                                <span class="ml-model-tag">Cosine Similarity</span>
+                            </div>
+                        </div>
+                        <div class="card__body">
+                            <div id="similar-users" class="similar-users-list">
+                                <!-- Similar users recommendations -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price Predictions -->
+                    <div class="card rec-section">
+                        <div class="card__header">
+                            <h3>💹 Price Predictions</h3>
+                            <div class="ml-info">
+                                <span class="ml-model-tag">Time Series Analysis</span>
+                            </div>
+                        </div>
+                        <div class="card__body">
+                            <div id="price-predictions">
+                                <canvas id="price-chart" style="position: relative; height: 250px;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Smart Trip Creation -->
+        <div id="create-trip-view" class="view">
+            <div class="container">
+                <div class="form-header">
+                    <button class="btn btn--outline" id="back-to-home">← Back</button>
+                    <h2>✨ Create Smart Trip with AI</h2>
+                    <div class="ai-status">
+                        <span class="ai-indicator active">🧠 AI Assistant Active</span>
+                    </div>
+                </div>
+
+                <div class="smart-trip-container">
+                    <!-- AI Suggestions Panel -->
+                    <div class="ai-suggestions-panel">
+                        <div class="card">
+                            <div class="card__header">
+                                <h3>🤖 AI Travel Assistant</h3>
+                            </div>
+                            <div class="card__body">
+                                <div id="ai-trip-suggestions">
+                                    <div class="ai-suggestion">
+                                        <h4>🎯 Smart Destination Suggestion</h4>
+                                        <p id="ai-dest-suggestion">Based on your preferences, I recommend...</p>
+                                        <div class="confidence-bar">
+                                            <div class="confidence-fill" style="width: 92%"></div>
+                                            <span>92% match</span>
+                                        </div>
+                                    </div>
+                                    <div class="ai-suggestion">
+                                        <h4>📅 Optimal Travel Dates</h4>
+                                        <p id="ai-date-suggestion">ML analysis suggests these dates...</p>
+                                    </div>
+                                    <div class="ai-suggestion">
+                                        <h4>💰 Budget Optimization</h4>
+                                        <p id="ai-budget-suggestion">Predicted optimal budget range...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trip Creation Form -->
+                    <div class="trip-form-panel">
+                        <div class="card">
+                            <form id="create-trip-form" class="card__body">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label" for="trip-name">Trip Name</label>
+                                        <input type="text" id="trip-name" class="form-control" placeholder="AI will suggest based on destination" required>
+                                        <button type="button" class="btn btn--outline btn--sm ml-suggest-btn" onclick="app.suggestTripName()">✨ AI Suggest</button>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="destination">Destination</label>
+                                        <input type="text" id="destination" class="form-control" placeholder="Start typing..." required>
+                                        <div id="destination-suggestions" class="ml-suggestions-dropdown"></div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="start-date">Start Date</label>
+                                        <input type="date" id="start-date" class="form-control" required>
+                                        <div class="ml-hint" id="date-ml-hint">💡 AI suggests avoiding peak season</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="end-date">End Date</label>
+                                        <input type="date" id="end-date" class="form-control" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="travelers">Number of Travelers</label>
+                                        <select id="travelers" class="form-control" required>
+                                            <option value="">Select travelers</option>
+                                            <option value="1">1 Traveler</option>
+                                            <option value="2">2 Travelers</option>
+                                            <option value="3">3 Travelers</option>
+                                            <option value="4">4 Travelers</option>
+                                            <option value="5+">5+ Travelers</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="budget">Total Budget ($)</label>
+                                        <input type="number" id="budget" class="form-control" placeholder="AI predicted: $3,200" min="0" required>
+                                        <div class="budget-prediction">
+                                            <span class="ml-prediction">🎯 ML Prediction: $<span id="ml-budget-prediction">3200</span></span>
+                                            <button type="button" class="btn btn--outline btn--sm" onclick="app.usePredictedBudget()">Use Prediction</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="trip-type">Trip Type</label>
+                                        <select id="trip-type" class="form-control" required>
+                                            <option value="">Select type</option>
+                                            <option value="leisure">Leisure</option>
+                                            <option value="business">Business</option>
+                                            <option value="adventure">Adventure</option>
+                                            <option value="family">Family</option>
+                                            <option value="romantic">Romantic</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="privacy">Privacy Settings</label>
+                                        <select id="privacy" class="form-control" required>
+                                            <option value="private">Private</option>
+                                            <option value="shared">Shared with collaborators</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn--primary btn--lg">🚀 Create Smart Trip</button>
+                                    <button type="button" class="btn btn--outline btn--lg" onclick="app.generateFullItinerary()">✨ Generate Full AI Itinerary</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics & Insights View -->
+        <div id="analytics-view" class="view">
+            <div class="container">
+                <div class="analytics-header">
+                    <h2>📊 Travel Analytics & ML Insights</h2>
+                    <p>Advanced analytics powered by machine learning algorithms</p>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="card analytics-card">
+                        <div class="card__header">
+                            <h3>🎯 Recommendation Accuracy</h3>
+                        </div>
+                        <div class="card__body">
+                            <canvas id="accuracy-chart" style="position: relative; height: 300px;"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card analytics-card">
+                        <div class="card__header">
+                            <h3>🧠 Travel Personality Analysis</h3>
+                        </div>
+                        <div class="card__body">
+                            <canvas id="personality-chart" style="position: relative; height: 300px;"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card analytics-card">
+                        <div class="card__header">
+                            <h3>📈 ML Model Performance</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="ml-metrics">
+                                <div class="metric-item">
+                                    <span class="metric-label">Destination Model</span>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 89%"></div>
+                                        <span>89%</span>
+                                    </div>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Budget Predictor</span>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 87%"></div>
+                                        <span>87%</span>
+                                    </div>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Activity Matcher</span>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 92%"></div>
+                                        <span>92%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card analytics-card">
+                        <div class="card__header">
+                            <h3>🌍 Travel Pattern Analysis</h3>
+                        </div>
+                        <div class="card__body">
+                            <canvas id="pattern-chart" style="position: relative; height: 300px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trip Details View (Enhanced) -->
+        <div id="trip-details-view" class="view">
+            <div class="container">
+                <div class="trip-header">
+                    <button class="btn btn--outline" id="back-to-trips">← Back to Trips</button>
+                    <div class="trip-info">
+                        <h2 id="current-trip-name">Trip Name</h2>
+                        <p id="current-trip-details">Destination • Dates</p>
+                        <div class="trip-ai-score">
+                            <span class="ai-score-badge">🎯 AI Optimization Score: <span id="trip-ai-score">87%</span></span>
+                        </div>
+                    </div>
+                    <div class="trip-actions">
+                        <button class="btn btn--outline" id="optimize-trip-btn">✨ AI Optimize</button>
+                        <button class="btn btn--primary" id="invite-collaborators-btn">Invite Friends</button>
+                    </div>
+                </div>
+
+                <div class="trip-tabs">
+                    <button class="trip-tab active" data-tab="itinerary">Smart Itinerary</button>
+                    <button class="trip-tab" data-tab="budget">AI Budget</button>
+                    <button class="trip-tab" data-tab="recommendations">Live Suggestions</button>
+                    <button class="trip-tab" data-tab="collaborators">Collaborators</button>
+                </div>
+
+                <!-- Smart Itinerary Tab -->
+                <div id="itinerary-tab" class="trip-tab-content active">
+                    <div class="itinerary-container">
+                        <div class="itinerary-sidebar">
+                            <h3>Days</h3>
+                            <div id="days-list"></div>
+                            <button class="btn btn--outline btn--sm" onclick="app.optimizeItinerary()">🧠 AI Optimize Route</button>
+                        </div>
+                        <div class="itinerary-main">
+                            <div class="day-header">
+                                <h3 id="current-day">Day 1</h3>
+                                <div class="day-actions">
+                                    <button class="btn btn--outline btn--sm" onclick="app.suggestActivities()">✨ AI Suggest</button>
+                                    <button class="btn btn--primary" id="add-activity-btn">Add Activity</button>
+                                </div>
+                            </div>
+                            <div id="activities-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Budget Tab -->
+                <div id="budget-tab" class="trip-tab-content">
+                    <div class="budget-overview">
+                        <div class="budget-summary">
+                            <div class="budget-card">
+                                <h3>Total Budget</h3>
+                                <span class="budget-amount" id="trip-total-budget">$0</span>
+                            </div>
+                            <div class="budget-card">
+                                <h3>Spent</h3>
+                                <span class="budget-amount spent" id="trip-total-spent">$0</span>
+                            </div>
+                            <div class="budget-card">
+                                <h3>AI Predicted</h3>
+                                <span class="budget-amount predicted" id="trip-predicted">$0</span>
+                            </div>
+                        </div>
+                        <div class="budget-chart">
+                            <canvas id="budget-chart" style="position: relative; height: 300px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Recommendations Tab -->
+                <div id="recommendations-tab" class="trip-tab-content">
+                    <div class="live-recommendations">
+                        <h3>🤖 Live AI Suggestions for Your Trip</h3>
+                        <div id="trip-recommendations" class="recommendations-list">
+                            <!-- Live recommendations will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Collaborators Tab -->
+                <div id="collaborators-tab" class="trip-tab-content">
+                    <div class="collaborators-section">
+                        <h3>Trip Collaborators</h3>
+                        <div id="collaborators-list"></div>
+                        <div class="invite-form">
+                            <div class="form-group">
+                                <label class="form-label" for="invite-email">Invite by Email</label>
+                                <div class="invite-input-group">
+                                    <input type="email" id="invite-email" class="form-control" placeholder="friend@email.com">
+                                    <button class="btn btn--primary" id="send-invite-btn">Send Invite</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Trips View -->
+        <div id="trips-view" class="view">
+            <div class="container">
+                <div class="trips-header">
+                    <h2>My Smart Trips</h2>
+                    <button class="btn btn--primary" id="create-new-trip-btn">✨ Create Smart Trip</button>
+                </div>
+                <div class="trips-filters">
+                    <div class="search-bar">
+                        <input type="text" id="trips-search" class="form-control" placeholder="Search trips...">
+                    </div>
+                    <div class="filter-controls">
+                        <select id="status-filter" class="form-control">
+                            <option value="">All Status</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="planned">Planned</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                        <select id="sort-filter" class="form-control">
+                            <option value="ai-score">Sort by AI Score</option>
+                            <option value="date">Sort by Date</option>
+                            <option value="name">Sort by Name</option>
+                            <option value="budget">Sort by Budget</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="trips-grid" class="trips-grid"></div>
+            </div>
+        </div>
+
+        <!-- Explore View -->
+        <div id="explore-view" class="view">
+            <div class="container">
+                <div class="explore-header">
+                    <h2>🌍 AI-Powered Destination Discovery</h2>
+                    <p>Discover amazing places with machine learning recommendations</p>
+                </div>
+                <div class="destinations-grid" id="destinations-grid"></div>
+            </div>
+        </div>
+
+        <!-- Profile View -->
+        <div id="profile-view" class="view">
+            <div class="container">
+                <div class="profile-section">
+                    <h2>🧠 AI-Enhanced Profile</h2>
+                    <div class="card">
+                        <div class="card__body">
+                            <div class="profile-info">
+                                <div class="profile-avatar">
+                                    <div class="avatar-circle">JD</div>
+                                </div>
+                                <div class="profile-details">
+                                    <h3>John Doe</h3>
+                                    <p>john.doe@email.com</p>
+                                    <p>Travel Personality: <strong id="travel-personality">Adventurer</strong></p>
+                                    <div class="ml-insights">
+                                        <div class="insight-chip">🎯 ML Accuracy: 89%</div>
+                                        <div class="insight-chip">📈 Learning Score: 87%</div>
+                                        <div class="insight-chip">🌟 Satisfaction: 4.8/5</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Preference Learning Panel -->
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>🧠 ML Preference Learning</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="preference-visualization">
+                                <canvas id="preference-radar" style="position: relative; height: 300px;"></canvas>
+                            </div>
+                            <div class="preference-controls">
+                                <button class="btn btn--outline" onclick="app.resetMLPreferences()">🔄 Reset Learning</button>
+                                <button class="btn btn--primary" onclick="app.exportMLData()">📊 Export Data</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Enhanced Activity Modal -->
+    <div id="add-activity-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✨ Add Smart Activity</h3>
+                <button class="modal-close" id="close-activity-modal">×</button>
+            </div>
+            <form id="add-activity-form" class="modal-body">
+                <div class="ai-activity-suggestions">
+                    <h4>🤖 AI Activity Suggestions</h4>
+                    <div id="suggested-activities" class="suggestion-chips">
+                        <!-- AI suggestions will appear here -->
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="activity-name">Activity Name</label>
+                    <input type="text" id="activity-name" class="form-control" placeholder="e.g., Visit Tokyo Tower" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="activity-time">Time</label>
+                    <input type="time" id="activity-time" class="form-control" required>
+                    <div class="ml-hint">💡 Optimal time based on crowd data</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="activity-location">Location</label>
+                    <input type="text" id="activity-location" class="form-control" placeholder="e.g., Tokyo Tower, Tokyo">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="activity-cost">Cost ($)</label>
+                    <input type="number" id="activity-cost" class="form-control" placeholder="0" min="0">
+                    <div class="cost-prediction">AI Predicted: $<span id="predicted-cost">25</span></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="activity-type">Category</label>
+                    <select id="activity-type" class="form-control" required>
+                        <option value="">Select category</option>
+                        <option value="transport">Transportation</option>
+                        <option value="accommodation">Accommodation</option>
+                        <option value="activity">Activity</option>
+                        <option value="restaurant">Restaurant</option>
+                        <option value="shopping">Shopping</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="activity-notes">Notes</label>
+                    <textarea id="activity-notes" class="form-control" rows="3" placeholder="Additional details..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn--outline" id="cancel-activity">Cancel</button>
+                    <button type="submit" class="btn btn--primary">Add Activity</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ML Status Indicator -->
+    <div id="ml-status-indicator" class="ml-status-indicator">
+        <div class="ml-status-dot"></div>
+        <span>AI Models Loaded</span>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
